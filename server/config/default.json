@@ -1,0 +1,8 @@
+{
+  "mongodb": {
+    "url": "mongodb://127.0.0.1:27017/StudyPlanner",
+    "atlas": "mongodb+srv://<user_name>:<password>@restapiproject.eakxpxz.mongodb.net/StudyPlanner"
+  },
+  "jwtSecret": "Example",
+  "tokenExpiresIn": "4h"
+}
