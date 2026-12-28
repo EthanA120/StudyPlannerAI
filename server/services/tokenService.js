@@ -16,8 +16,7 @@ const TOKEN_EXPIRES_IN = process.env.TOKEN_EXPIRES_IN || config.get("tokenExpire
 export const generateAuthToken = (user) => {
   const payload = {
     _id: user._id,
-    isBusiness: user.isBusiness,
-    isAdmin: user.isAdmin,
+    email: user.email,
   };
 
   return jwt.sign(payload, JWT_SECRET, { expiresIn: TOKEN_EXPIRES_IN });
