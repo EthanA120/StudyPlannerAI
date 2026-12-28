@@ -1,9 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link, useParams } from "react-router-dom";
 import { apiRequest } from "../api/apiClient.js";
+import { LanguageToggle, useTranslation } from "../context/LanguageContext.jsx";
 
 export const CoursePage = () => {
   const { id: courseId } = useParams();
+  const { language, t } = useTranslation();
 
   const [course, setCourse] = useState(null);
   const [tasks, setTasks] = useState([]);
@@ -51,7 +53,7 @@ export const CoursePage = () => {
     setError("");
 
     if (!title.trim() || !dueDate) {
-      setError("Task title and due date are required.");
+      setError(t("taskTitleAndDueDateRequired"));
       return;
     }
 
@@ -115,7 +117,7 @@ export const CoursePage = () => {
 
     const hours = Number(availableHours);
     if (!goal.trim() || !Number.isFinite(hours) || hours <= 0) {
-      setAiError("Please enter a valid goal and a positive number of hours.");
+      setAiError(t("validGoalAndHours"));
       return;
     }
 
@@ -137,7 +139,7 @@ export const CoursePage = () => {
   const handleSaveSuggestion = async (suggestion, index) => {
     const selectedDate = suggestionDates[index];
     if (!selectedDate) {
-      setAiError("Please choose a due date before adding this suggestion.");
+      setAiError(t("chooseDueDate"));
       return;
     }
 
@@ -164,29 +166,30 @@ export const CoursePage = () => {
       <header className="header">
         <div>
           <Link to="/" className="back-link">
-            ← Back to Dashboard
+            {t("backToDashboard")}
           </Link>
-          <h1>{course ? course.name : "Course"}</h1>
+          <h1>{course ? course.name : t("course")}</h1>
           {course?.description && <p className="muted">{course.description}</p>}
         </div>
+        <LanguageToggle />
       </header>
 
       {error && <div className="alert error">{error}</div>}
 
       {/* Add / Edit Task form */}
       <section className="card">
-        <h2>{editingTaskId ? "Edit Task" : "Add New Task"}</h2>
+        <h2>{editingTaskId ? t("editTask") : t("addNewTask")}</h2>
         <form onSubmit={handleSubmitTask} className="form inline-form">
           <input
             type="text"
-            placeholder="Task title"
+            placeholder={t("taskTitlePlaceholder")}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
           />
           <input
             type="text"
-            placeholder="Task description"
+            placeholder={t("taskDescriptionPlaceholder")}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
@@ -198,7 +201,7 @@ export const CoursePage = () => {
           />
           <div className="btn-group">
             <button type="submit">
-              {editingTaskId ? "Save Task" : "Add Task"}
+              {editingTaskId ? t("saveTask") : t("addTask")}
             </button>
             {editingTaskId && (
               <button
@@ -211,7 +214,7 @@ export const CoursePage = () => {
                   setDueDate("");
                 }}
               >
-                Cancel
+                {t("cancel")}
               </button>
             )}
           </div>
@@ -220,11 +223,11 @@ export const CoursePage = () => {
 
       {/* Tasks list */}
       <section>
-        <h2>Tasks</h2>
+        <h2>{t("tasks")}</h2>
         {isLoading ? (
-          <p>Loading tasks...</p>
+          <p>{t("loadingTasks")}</p>
         ) : tasks.length === 0 ? (
-          <p className="muted">No tasks for this course yet.</p>
+          <p className="muted">{t("noTasks")}</p>
         ) : (
           <div className="list-stack">
             {tasks.map((task) => (
@@ -245,7 +248,11 @@ export const CoursePage = () => {
                     <p className="muted">{task.description}</p>
                   )}
                   <small className="muted">
-                    Due: {new Date(task.dueDate).toLocaleDateString()}
+                    {t("due", {
+                      date: new Date(task.dueDate).toLocaleDateString(
+                        language === "he" ? "he-IL" : "en-US"
+                      ),
+                    })}
                   </small>
                 </div>
                 <div className="btn-group">
@@ -254,14 +261,14 @@ export const CoursePage = () => {
                     className="btn-secondary"
                     onClick={() => handleEditTask(task)}
                   >
-                    Edit
+                    {t("edit")}
                   </button>
                   <button
                     type="button"
                     className="btn-danger"
                     onClick={() => handleDeleteTask(task._id)}
                   >
-                    Delete
+                    {t("delete")}
                   </button>
                 </div>
               </div>
@@ -272,22 +279,22 @@ export const CoursePage = () => {
 
       {/* AI Study Plan section */}
       <section className="card ai-section">
-        <h2>AI Study Plan Generator</h2>
+        <h2>{t("aiStudyPlanGenerator")}</h2>
         <p className="muted">
-          Enter a study goal and how many hours you have available to get suggested tasks.
+          {t("studyPlanDescription")}
         </p>
 
         <form onSubmit={handleGeneratePlan} className="form inline-form">
           <input
             type="text"
-            placeholder="Goal (e.g. Exam on functions and arrays)"
+            placeholder={t("goalPlaceholder")}
             value={goal}
             onChange={(e) => setGoal(e.target.value)}
             required
           />
           <input
             type="number"
-            placeholder="Hours"
+            placeholder={t("hoursPlaceholder")}
             min="0.5"
             step="0.5"
             value={availableHours}
@@ -295,15 +302,15 @@ export const CoursePage = () => {
             required
           />
           <button type="submit" disabled={aiLoading}>
-            {aiLoading ? "Generating..." : "Generate Plan"}
+            {aiLoading ? t("generating") : t("generatePlan")}
           </button>
         </form>
 
         {aiError && <div className="alert error">{aiError}</div>}
 
         {aiSuggestions.length > 0 && (
-          <div className="list-stack" style={{ marginTop: "1rem" }}>
-            <h3>Suggested Tasks (choose a due date to add)</h3>
+          <div className="list-stack suggestion-list">
+            <h3>{t("suggestedTasks")}</h3>
             {aiSuggestions.map((item, index) => (
               <div key={index} className="card suggestion-card">
                 <div>
@@ -327,7 +334,7 @@ export const CoursePage = () => {
                     type="button"
                     onClick={() => handleSaveSuggestion(item, index)}
                   >
-                    Add as Task
+                    {t("addAsTask")}
                   </button>
                 </div>
               </div>

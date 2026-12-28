@@ -2,9 +2,11 @@ import { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../api/apiClient.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import { LanguageToggle, useTranslation } from "../context/LanguageContext.jsx";
 
 export const DashboardPage = () => {
   const { user, logout } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [courses, setCourses] = useState([]);
@@ -52,7 +54,7 @@ export const DashboardPage = () => {
     setError("");
 
     if (!name.trim()) {
-      setError("Course name is required.");
+      setError(t("courseNameRequired"));
       return;
     }
 
@@ -92,7 +94,7 @@ export const DashboardPage = () => {
 
   const handleDeleteCourse = async (courseId) => {
     const confirmed = window.confirm(
-      "Delete this course and all of its associated tasks?"
+      t("deleteCourseConfirm")
     );
     if (!confirmed) return;
 
@@ -114,12 +116,15 @@ export const DashboardPage = () => {
     <div className="container">
       <header className="header">
         <div>
-          <h1>Study Planner AI</h1>
-          <p className="muted">Welcome, {user?.name || "Student"}</p>
+          <h1>{t("appName")}</h1>
+          <p className="muted">{t("welcome", { name: user?.name || t("student") })}</p>
         </div>
-        <button type="button" className="btn-secondary" onClick={handleLogout}>
-          Logout
-        </button>
+        <div className="header-actions">
+          <LanguageToggle />
+          <button type="button" className="btn-secondary" onClick={handleLogout}>
+            {t("logout")}
+          </button>
+        </div>
       </header>
 
       {error && <div className="alert error">{error}</div>}
@@ -128,38 +133,48 @@ export const DashboardPage = () => {
       <section className="stats-grid">
         <div className="card stat-card">
           <span className="stat-value">{stats.open}</span>
-          <span className="stat-label">Open Tasks</span>
+          <span className="stat-label">{t("openTasks")}</span>
         </div>
         <div className="card stat-card">
           <span className="stat-value">{stats.completed}</span>
-          <span className="stat-label">Completed Tasks</span>
+          <span className="stat-label">{t("completedTasks")}</span>
         </div>
         <div className="card stat-card">
           <span className="stat-value">{stats.percentage}%</span>
-          <span className="stat-label">Completion Rate</span>
+          <span className="stat-label">{t("completionRate")}</span>
         </div>
       </section>
+      <div
+        className="progress-track"
+        role="progressbar"
+        aria-label={t("progressDescription")}
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow={stats.percentage}
+      >
+        <span style={{ width: `${stats.percentage}%` }} />
+      </div>
 
       {/* Create / Edit Course form */}
       <section className="card">
-        <h2>{editingCourseId ? "Edit Course" : "Add New Course"}</h2>
+        <h2>{editingCourseId ? t("editCourse") : t("addNewCourse")}</h2>
         <form onSubmit={handleSubmitCourse} className="form inline-form">
           <input
             type="text"
-            placeholder="Course name (e.g. JavaScript)"
+            placeholder={t("courseNamePlaceholder")}
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
           />
           <input
             type="text"
-            placeholder="Short description"
+            placeholder={t("shortDescriptionPlaceholder")}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
           <div className="btn-group">
             <button type="submit">
-              {editingCourseId ? "Save Changes" : "Add Course"}
+              {editingCourseId ? t("saveChanges") : t("addCourse")}
             </button>
             {editingCourseId && (
               <button
@@ -167,7 +182,7 @@ export const DashboardPage = () => {
                 className="btn-secondary"
                 onClick={handleCancelEdit}
               >
-                Cancel
+                {t("cancel")}
               </button>
             )}
           </div>
@@ -176,36 +191,36 @@ export const DashboardPage = () => {
 
       {/* Courses list */}
       <section>
-        <h2>Your Courses</h2>
+        <h2>{t("yourCourses")}</h2>
         {isLoading ? (
-          <p>Loading courses...</p>
+          <p>{t("loadingCourses")}</p>
         ) : courses.length === 0 ? (
-          <p className="muted">No courses yet. Add your first course above!</p>
+          <p className="muted">{t("noCourses")}</p>
         ) : (
           <div className="list-grid">
             {courses.map((course) => (
               <div key={course._id} className="card course-card">
                 <div>
                   <h3>{course.name}</h3>
-                  <p className="muted">{course.description || "No description"}</p>
+                  <p className="muted">{course.description || t("noDescription")}</p>
                 </div>
                 <div className="btn-group">
                   <Link to={`/courses/${course._id}`} className="btn-link">
-                    Open
+                    {t("open")}
                   </Link>
                   <button
                     type="button"
                     className="btn-secondary"
                     onClick={() => handleEditClick(course)}
                   >
-                    Edit
+                    {t("edit")}
                   </button>
                   <button
                     type="button"
                     className="btn-danger"
                     onClick={() => handleDeleteCourse(course._id)}
                   >
-                    Delete
+                    {t("delete")}
                   </button>
                 </div>
               </div>

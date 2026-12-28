@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiRequest } from "../api/apiClient.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import { LanguageToggle, useTranslation } from "../context/LanguageContext.jsx";
 
 export const AuthPage = () => {
   const [isRegisterMode, setIsRegisterMode] = useState(false);
@@ -13,6 +14,7 @@ export const AuthPage = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const { login } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -27,7 +29,7 @@ export const AuthPage = () => {
           method: "POST",
           body: JSON.stringify({ name, email, password }),
         });
-        setMessage("Registration successful! You can now log in.");
+        setMessage(t("registrationSuccess"));
         setIsRegisterMode(false);
         setPassword("");
       } else {
@@ -53,8 +55,11 @@ export const AuthPage = () => {
 
   return (
     <div className="container auth-container">
-      <h1>Study Planner AI</h1>
-      <h2>{isRegisterMode ? "Create Account" : "Sign In"}</h2>
+      <header className="header auth-header">
+        <h1>{t("appName")}</h1>
+        <LanguageToggle />
+      </header>
+      <h2>{isRegisterMode ? t("createAccount") : t("signIn")}</h2>
 
       {error && <div className="alert error">{error}</div>}
       {message && <div className="alert success">{message}</div>}
@@ -62,35 +67,35 @@ export const AuthPage = () => {
       <form onSubmit={handleSubmit} className="card form">
         {isRegisterMode && (
           <label>
-            Name
+            {t("name")}
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your full name"
+              placeholder={t("fullNamePlaceholder")}
               required
             />
           </label>
         )}
 
         <label>
-          Email
+          {t("email")}
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@example.com"
+            placeholder={t("emailPlaceholder")}
             required
           />
         </label>
 
         <label>
-          Password
+          {t("password")}
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 6 characters"
+            placeholder={t("passwordPlaceholder")}
             minLength={6}
             required
           />
@@ -98,17 +103,17 @@ export const AuthPage = () => {
 
         <button type="submit" disabled={isLoading}>
           {isLoading
-            ? "Please wait..."
+            ? t("pleaseWait")
             : isRegisterMode
-            ? "Register"
-            : "Login"}
+            ? t("register")
+            : t("login")}
         </button>
       </form>
 
       <p className="muted">
-        {isRegisterMode ? "Already have an account?" : "Don't have an account?"}{" "}
+        {isRegisterMode ? t("alreadyHaveAccount") : t("noAccount")}{" "}
         <button type="button" className="link-btn" onClick={toggleMode}>
-          {isRegisterMode ? "Sign In" : "Register"}
+          {isRegisterMode ? t("signIn") : t("register")}
         </button>
       </p>
     </div>
